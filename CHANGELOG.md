@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Each issued document is kept as a numbered version of its legal document through the shared lineage gem, live once it is in effect, superseded when a newer one takes effect, and a draft until its effective date, while which document is current is still decided by the effective date as before.
+- A migration gives every document a host app already issued its lineage version, with its status set by its effective date.
+- agreement_engine now depends on lineage and requires Ruby 3.3, so a host app copies lineage's migrations with `rails lineage_engine:install:migrations` before this gem's.
+
 ## [0.3.0] - 2026-11-23
 
 ### Added

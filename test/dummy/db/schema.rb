@@ -23,6 +23,21 @@ ActiveRecord::Schema[8.0].define(version: 1) do
     t.timestamps
   end
 
+  create_table :lineage_versions do |t|
+    t.references :record, polymorphic: true, null: false
+    t.references :account, polymorphic: true
+    t.string :public_code, null: false
+    t.integer :number, null: false
+    t.integer :started_from_number
+    t.json :document, null: false, default: {}
+    t.integer :shape, null: false, default: 1
+    t.string :status, null: false, default: "draft"
+    t.timestamps
+  end
+
+  add_index :lineage_versions, [:record_type, :record_id, :number], unique: true
+  add_index :lineage_versions, :public_code, unique: true
+
   create_table :agreement_engine_documents do |t|
     t.string :document_type, null: false
     t.string :version, null: false
@@ -34,9 +49,18 @@ ActiveRecord::Schema[8.0].define(version: 1) do
     t.integer :byte_form_version
     t.references :subject, polymorphic: true
     t.string :code
+    t.references :lineage_version
 
     t.timestamps
   end
+
+  create_table :agreement_engine_legal_documents do |t|
+    t.string :document_type, null: false
+    t.references :subject, polymorphic: true
+    t.timestamps
+  end
+
+  add_index :agreement_engine_legal_documents, [:document_type, :subject_type, :subject_id], unique: true, name: "index_agreement_engine_legal_documents_on_type_and_subject"
 
   add_index :agreement_engine_documents, :code, unique: true
   add_index :agreement_engine_documents, [:document_type, :subject_type, :subject_id, :version], unique: true, name: "index_agreement_engine_documents_on_type_subject_and_version"

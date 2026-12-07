@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description = "Track and enforce user acceptance of Terms of Service, Privacy Policy, and other legal agreements with versioned documents and audit trails."
   spec.homepage = "https://github.com/DYB-Development/agreement_engine"
   spec.license = "MIT"
-  spec.required_ruby_version = ">= 3.2.0"
+  spec.required_ruby_version = ">= 3.3.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = spec.homepage
@@ -34,5 +34,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "json", "< 3"
   spec.add_dependency "keystone_ui", ">= 0.106.0"
   spec.add_dependency "keystone_ui-pages", ">= 0.15"
+  spec.add_dependency "lineage", "~> 0.1", ">= 0.1.1"
   spec.add_dependency "rails", ">= 7.1"
 end

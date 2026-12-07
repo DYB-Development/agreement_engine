@@ -14,6 +14,7 @@ Then run:
 
 ```bash
 bundle install
+rails lineage_engine:install:migrations
 rails agreement_engine:install:migrations
 rails db:migrate
 ```
@@ -282,9 +283,10 @@ into the new records.
 1. Move to `keystone_ui` 0.49 or later and install `keystone_ui-pages`, with its
    migrations, Active Storage and a Propshaft stylesheet built with the
    keystone_ui tokens.
-2. Install this gem's migrations with
-   `rails agreement_engine:install:migrations` and run them. They add tables and
-   fields and change no existing document, Action Text or user rows.
+2. Install lineage's migrations with `rails lineage_engine:install:migrations`,
+   then this gem's with `rails agreement_engine:install:migrations`, and run
+   them. They add tables and fields, give each issued document a lineage
+   version, and change no document's contents, Action Text or user rows.
 3. Run `rails "agreement_engine:upgrade[User,terms_accepted_at]"`. The first
    argument is the model that includes `AgreementEngine::Signable`. The second,
    optional, names a column holding when each user accepted. Without it, the

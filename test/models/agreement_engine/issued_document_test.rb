@@ -15,6 +15,39 @@ class AgreementEngine::IssuedDocumentTest < ActiveSupport::TestCase
     assert_equal AgreementEngine::ByteForm.digest(slug: "terms", number: 1, document: page_version.document), issued.content_hash
   end
 
+  test "issuing a document saves it as the next numbered lineage version of its legal document" do
+    page_version = published_version(slug: "terms", title: "Terms")
+    AgreementEngine::Document.issue!(type: :terms_of_service, page_version: page_version, version: "1.0", effective_at: 2.days.ago)
+
+    issued = AgreementEngine::Document.issue!(type: :terms_of_service, page_version: page_version, version: "2.0", effective_at: 1.day.ago)
+
+    assert_equal [ "terms_of_service", 2, issued.frozen_copy ], [ issued.lineage_version.record.document_type, issued.lineage_version.number, issued.lineage_version.document ]
+  end
+
+  test "an issue refused for reusing a version name leaves no lineage version behind" do
+    page_version = published_version(slug: "terms", title: "Terms")
+    AgreementEngine::Document.issue!(type: :terms_of_service, page_version: page_version, version: "1.0", effective_at: 1.day.ago)
+
+    assert_raises(ActiveRecord::RecordInvalid) { AgreementEngine::Document.issue!(type: :terms_of_service, page_version: page_version, version: "1.0", effective_at: 1.day.ago) }
+
+    assert_equal 1, AgreementEngine::LegalDocument.of(:terms_of_service).versions.count
+  end
+
+  test "issuing a document already in effect makes its version live and the one before it superseded" do
+    page_version = published_version(slug: "terms", title: "Terms")
+    first = AgreementEngine::Document.issue!(type: :terms_of_service, page_version: page_version, version: "1.0", effective_at: 2.days.ago)
+
+    second = AgreementEngine::Document.issue!(type: :terms_of_service, page_version: page_version, version: "2.0", effective_at: 1.day.ago)
+
+    assert_equal [ "superseded", "live" ], [ first.lineage_version.reload.status, second.lineage_version.reload.status ]
+  end
+
+  test "issuing a document that takes effect later leaves its version a draft" do
+    issued = AgreementEngine::Document.issue!(type: :terms_of_service, page_version: published_version(slug: "terms", title: "Terms"), version: "1.0", effective_at: 1.day.from_now)
+
+    assert_equal "draft", issued.lineage_version.reload.status
+  end
+
   test "issuing the same page content twice gives the same hash" do
     page_version = published_version(slug: "terms", title: "Terms")
 
