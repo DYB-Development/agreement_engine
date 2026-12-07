@@ -33,6 +33,21 @@ class AgreementEngine::IssuedDocumentTest < ActiveSupport::TestCase
     assert_equal 1, AgreementEngine::LegalDocument.of(:terms_of_service).versions.count
   end
 
+  test "issuing a document already in effect makes its version live and the one before it superseded" do
+    page_version = published_version(slug: "terms", title: "Terms")
+    first = AgreementEngine::Document.issue!(type: :terms_of_service, page_version: page_version, version: "1.0", effective_at: 2.days.ago)
+
+    second = AgreementEngine::Document.issue!(type: :terms_of_service, page_version: page_version, version: "2.0", effective_at: 1.day.ago)
+
+    assert_equal [ "superseded", "live" ], [ first.lineage_version.reload.status, second.lineage_version.reload.status ]
+  end
+
+  test "issuing a document that takes effect later leaves its version a draft" do
+    issued = AgreementEngine::Document.issue!(type: :terms_of_service, page_version: published_version(slug: "terms", title: "Terms"), version: "1.0", effective_at: 1.day.from_now)
+
+    assert_equal "draft", issued.lineage_version.reload.status
+  end
+
   test "issuing the same page content twice gives the same hash" do
     page_version = published_version(slug: "terms", title: "Terms")
 

@@ -42,7 +42,7 @@ module AgreementEngine
           frozen_copy: frozen_copy,
           byte_form_version: ByteForm::VERSION,
           content_hash: ByteForm.digest(slug: frozen_copy["slug"], number: frozen_copy["number"], document: frozen_copy["document"], values: values, period: frozen_copy["period"])
-        )
+        ).tap { |issued| issued.lineage_version.record.publish(issued.lineage_version) if issued.published? }
       end
     end
 
