@@ -31,17 +31,19 @@ module AgreementEngine
 
     def self.issue!(type:, page_version:, version:, effective_at:, subject: nil, values: {}, period: nil)
       frozen_copy = {"slug" => page_version.page.slug, "number" => page_version.number, "document" => page_version.document, "values" => values, "period" => period.presence}
-      create!(
-        lineage_version: LegalDocument.of(type, subject).save_issued(frozen_copy),
-        subject: subject,
-        document_type: type.to_s,
-        version: version,
-        effective_at: effective_at,
-        page_version: page_version,
-        frozen_copy: frozen_copy,
-        byte_form_version: ByteForm::VERSION,
-        content_hash: ByteForm.digest(slug: frozen_copy["slug"], number: frozen_copy["number"], document: frozen_copy["document"], values: values, period: frozen_copy["period"])
-      )
+      transaction do
+        create!(
+          lineage_version: LegalDocument.of(type, subject).save_issued(frozen_copy),
+          subject: subject,
+          document_type: type.to_s,
+          version: version,
+          effective_at: effective_at,
+          page_version: page_version,
+          frozen_copy: frozen_copy,
+          byte_form_version: ByteForm::VERSION,
+          content_hash: ByteForm.digest(slug: frozen_copy["slug"], number: frozen_copy["number"], document: frozen_copy["document"], values: values, period: frozen_copy["period"])
+        )
+      end
     end
 
     def issue_in_place!(page_version)
