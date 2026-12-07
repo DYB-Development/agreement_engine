@@ -22,11 +22,12 @@ class ConsentFlowTest < ActionDispatch::IntegrationTest
     post agreement_engine.consent_path
     consent = AgreementEngine::Acceptance.last
 
-    travel_to Time.utc(2026, 12, 1, 9, 0) do
+    withdrawn = 1.day.from_now.change(usec: 0)
+    travel_to withdrawn do
       delete agreement_engine.consent_path
     end
 
-    assert_equal [consent.id, Time.utc(2026, 12, 1, 9, 0)], AgreementEngine::ConsentWithdrawal.last.then { |withdrawal| [withdrawal.acceptance_id, withdrawal.withdrawn_at] }
+    assert_equal [consent.id, withdrawn], AgreementEngine::ConsentWithdrawal.last.then { |withdrawal| [withdrawal.acceptance_id, withdrawal.withdrawn_at] }
   end
 
   test "the consent page's consent button is a keystone_ui button" do
