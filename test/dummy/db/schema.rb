@@ -23,6 +23,21 @@ ActiveRecord::Schema[8.0].define(version: 1) do
     t.timestamps
   end
 
+  create_table :lineage_versions do |t|
+    t.references :record, polymorphic: true, null: false
+    t.references :account, polymorphic: true
+    t.string :public_code, null: false
+    t.integer :number, null: false
+    t.integer :started_from_number
+    t.json :document, null: false, default: {}
+    t.integer :shape, null: false, default: 1
+    t.string :status, null: false, default: "draft"
+    t.timestamps
+  end
+
+  add_index :lineage_versions, [:record_type, :record_id, :number], unique: true
+  add_index :lineage_versions, :public_code, unique: true
+
   create_table :agreement_engine_documents do |t|
     t.string :document_type, null: false
     t.string :version, null: false

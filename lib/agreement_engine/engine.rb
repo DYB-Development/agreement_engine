@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "lineage"
 require_relative "pages_elements"
 
 module AgreementEngine
