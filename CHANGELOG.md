@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-08
+
+### Fixed
+
+- A migration points each issued document's page version at that page version in lineage's versions table, since Keystone UI Pages 0.16 keeps page versions there, so issuing a document no longer fails on the old page versions table. A host copies Keystone UI Pages' migrations before this one.
+
 ## [0.4.0] - 2026-12-08
 
 ### Changed
