@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-08
+
+### Fixed
+
+- A document issued to take effect later has its lineage version published, and the version it replaces superseded, the first time the current document of its type is looked up after its effective date, with no job for the host to schedule.
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed
