@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-08
+
+### Fixed
+
+- Looking up the current document reads its lineage status in the same query and publishes due drafts only when that document is still a draft, so the lookup no longer adds two queries to every page that asks for it.
+
 ## [0.4.2] - 2026-12-08
 
 ### Fixed
