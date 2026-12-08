@@ -57,12 +57,22 @@ module AgreementEngine
     end
 
     def self.current(document_type)
-      LegalDocument.find_by(document_type: document_type.to_s, subject: nil)&.publish_due!
+      found = newest_in_effect(document_type)
+      return found unless found&.lineage_status == "draft"
+
+      found.lineage_version.record.publish_due!
+      newest_in_effect(document_type)
+    end
+
+    def self.newest_in_effect(document_type)
       where(document_type: document_type, subject_id: nil)
         .published
+        .left_joins(:lineage_version)
+        .select("agreement_engine_documents.*, lineage_versions.status AS lineage_status")
         .order(effective_at: :desc)
         .first
     end
+    private_class_method :newest_in_effect
 
     def issued?
       content_hash.present?

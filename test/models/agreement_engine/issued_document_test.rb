@@ -60,6 +60,16 @@ class AgreementEngine::IssuedDocumentTest < ActiveSupport::TestCase
     assert_equal [ "superseded", "live" ], [ first.lineage_version.reload.status, later.lineage_version.reload.status ]
   end
 
+  test "looking up the current document when it is already live takes one query" do
+    AgreementEngine::Document.issue!(type: :terms_of_service, page_version: published_version(slug: "terms", title: "Terms"), version: "1.0", effective_at: 1.day.ago)
+    queries = []
+    counting = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" || payload[:sql].match?(/\A(BEGIN|COMMIT|SAVEPOINT|RELEASE)/) }
+
+    ActiveSupport::Notifications.subscribed(counting, "sql.active_record") { AgreementEngine::Document.current(:terms_of_service) }
+
+    assert_equal 1, queries.size
+  end
+
   test "issuing the same page content twice gives the same hash" do
     page_version = published_version(slug: "terms", title: "Terms")
 
