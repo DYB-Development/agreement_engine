@@ -16,6 +16,10 @@ module AgreementEngine
 
     def write_back(_changes) = nil
 
+    def publish_due!
+      Document.where(lineage_version: versions.where(status: :draft)).published.order(:effective_at, :id).each { |due| publish(due.lineage_version) }
+    end
+
     def save_issued(frozen_copy) = save_version(started_from: live_version).tap { |version| version.update!(document: frozen_copy) }
   end
 end

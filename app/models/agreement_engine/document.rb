@@ -57,6 +57,7 @@ module AgreementEngine
     end
 
     def self.current(document_type)
+      LegalDocument.find_by(document_type: document_type.to_s, subject: nil)&.publish_due!
       where(document_type: document_type, subject_id: nil)
         .published
         .order(effective_at: :desc)

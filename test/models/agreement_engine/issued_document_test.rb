@@ -48,6 +48,18 @@ class AgreementEngine::IssuedDocumentTest < ActiveSupport::TestCase
     assert_equal "draft", issued.lineage_version.reload.status
   end
 
+  test "once a future-dated document's date has passed, looking up the current document makes its version live and supersedes the one before it" do
+    page_version = published_version(slug: "terms", title: "Terms")
+    first = AgreementEngine::Document.issue!(type: :terms_of_service, page_version: page_version, version: "1.0", effective_at: 1.day.ago)
+    later = AgreementEngine::Document.issue!(type: :terms_of_service, page_version: page_version, version: "2.0", effective_at: 1.hour.from_now)
+
+    travel 2.hours do
+      AgreementEngine::Document.current(:terms_of_service)
+    end
+
+    assert_equal [ "superseded", "live" ], [ first.lineage_version.reload.status, later.lineage_version.reload.status ]
+  end
+
   test "issuing the same page content twice gives the same hash" do
     page_version = published_version(slug: "terms", title: "Terms")
 
